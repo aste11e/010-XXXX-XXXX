@@ -115,7 +115,8 @@ textarea{resize:vertical;min-height:72px;line-height:1.6}
 .sm:hover{background:var(--ink);color:#0B0B0B;border-color:var(--ink)}
 
 /* 턴 = 세로 선 위의 점 */
-.turn{position:relative;margin:0 0 4px}
+.turn{position:relative;margin:0 0 10px;padding-bottom:4px;border-bottom:1px solid var(--soft)}
+.turn:last-child{border-bottom:0}
 .turn::before{top:13px;background:var(--bg);border:1.5px solid var(--ink)}
 .thead{display:flex;width:100%;gap:12px;align-items:center;border:0;background:none;padding:6px 0;text-align:left;min-height:34px}
 .thead .no{flex:none;color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums}
@@ -136,11 +137,11 @@ textarea{resize:vertical;min-height:72px;line-height:1.6}
 
 .help{margin-top:22px;margin-bottom:0;border:1px solid var(--soft);border-radius:14px;padding:8px 14px}
 .help summary{cursor:pointer;font-weight:600;font-size:15px}
-.how{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:10px;text-align:center}
+.how{width:100%;border-collapse:collapse;table-layout:fixed;margin:0;text-align:center}
 .how td{border:1px solid var(--soft);padding:10px 4px;overflow-wrap:anywhere}
 .how span{color:var(--sub)}
 .how .heavy{font-weight:800}
-.how mark{background:#4A4A4A;color:var(--ink);padding:0 3px;border-radius:4px}
+.how mark{background:#4A4A4A;color:var(--ink);padding:0 3px;border-radius:0}
 .how .code td{color:var(--sub);font-size:12px;padding:6px 4px}
 
 input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
@@ -182,13 +183,15 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 .p-body{flex:1}
 
 /* 아래: 워터마크 · 쪽수 · 시간 (쪽수를 꺼도 선과 점은 유지) */
-.p-foot{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:28px;padding:12px 0 0;min-height:31px;
-  border-top:1px solid rgba(var(--ink-rgb),.2);font-size:11.5px;font-weight:600;line-height:18px;color:rgba(var(--ink-rgb),.6);font-variant-numeric:tabular-nums}
-.p-top::after,.p-foot::before{content:"";position:absolute;left:-3.5px;width:7px;height:7px;border-radius:50%;background:rgb(var(--ink-rgb))}
-.p-top::after{bottom:-4px}
-.p-foot::before{top:-4px;left:auto;right:-3.5px}
+.p-foot{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:40px;padding:0;
+  font-size:11.5px;font-weight:600;line-height:18px;color:rgba(var(--ink-rgb),.6);font-variant-numeric:tabular-nums}
+.p-top::after{content:"";position:absolute;left:-3.5px;bottom:-4px;width:7px;height:7px;border-radius:50%;background:rgb(var(--ink-rgb))}
+.p-foot:empty{display:none}
 .p-foot .l{min-width:0;overflow-wrap:anywhere}
 .p-foot .r{margin-left:auto;display:flex;gap:16px;flex:none}
+/* 쪽수: 제목처럼 네모 상자 안에 */
+.p-foot .pg{display:inline-block;padding:3px 6px;background:rgb(var(--ink-rgb));color:var(--frame);border-radius:0;
+  font:800 10.5px/1.25 "Montserrat","Pretendard",sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 
 /* 한 줄 모드 */
 .paper.line{min-height:0;padding:18px 22px}
@@ -196,7 +199,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 .line .p-title{font-size:12px;padding:4px 8px}
 .line .p-card{flex:none;padding:14px 0 0}
 .line .p-foot{margin-top:14px;padding-top:8px}
-.line .p-foot{margin:0 -14px;padding:8px 20px 0 26px;min-height:27px}
+.line .p-foot{margin:0 -14px;padding:8px 20px 0 26px;min-height:28px}
 
 /* 발췌 상자 크기는 PC·모바일 모두 같음 (폰에서는 미리보기만 줄여서 보여줌) */
 #fit{position:relative;overflow:hidden}
@@ -221,9 +224,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 .t .q{color:rgb(var(--ink-rgb));font-weight:600}
 .t b.b{font-weight:800}
 .t u{text-underline-offset:3px}
-.t mark{background:rgba(var(--ink-rgb),.16);color:rgb(var(--ink-rgb));padding:0 3px;border-radius:4px}
-.t .hide{background:rgb(var(--ink-rgb));color:rgb(var(--ink-rgb));border-radius:4px;cursor:pointer;user-select:none}
-.t .hide.on{background:transparent;color:inherit}
+.t mark{background:rgba(var(--ink-rgb),.16);color:rgb(var(--ink-rgb));padding:0 3px;border-radius:0}
 .nm{font-weight:600;font-size:1em;color:rgb(var(--ink-rgb))}
 .bub{line-height:1.5}
 .bub .nm,.bub .tx{display:block}
@@ -296,8 +297,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
         <div id="chars"></div>
         <button class="btn" id="addChar">+ 캐릭터</button>
 
-        <details class="help">
-          <summary>⑵ 사용 법</summary>
+        <div class="sec">⑵ 사용 법</div>
           <table class="how">
             <tr>
               <td><b>"대사"</b> <span>지문</span></td>
@@ -305,9 +305,8 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
               <td><mark>강조</mark></td>
             </tr>
             <tr class="code"><td>"대사" 지문</td><td>**굵게**</td><td>==강조==</td></tr>
-            <tr class="code"><td colspan="3">쪽 : 미리보기 위의 +로 추가하고 ✕로 삭제해요.</td></tr>
+            <tr class="code"><td colspan="3">쪽 : 미리보기 위에 +로 추가하고 ✕로 삭제해요.</td></tr>
           </table>
-        </details>
 
         <div class="sechead"><span class="sec">⑶ 내용</span><button class="mini" id="foldAll">전부 접기</button></div>
         <div id="turns"></div>
@@ -321,7 +320,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
         <div class="sec">⑴ 제목</div>
         <div class="field"><input type="text" data-n="title" placeholder="010-XXXX-XXXX" aria-label="제목"></div>
         <div class="sec">⑵ 부제목</div>
-        <div class="field"><input type="text" data-n="mark" placeholder="(@제작자 아이디 혹은 캐릭터 이름)" aria-label="부제목"></div>
+        <div class="field"><input type="text" data-n="mark" placeholder="@제작자 아이디 혹은 캐릭터 이름" aria-label="부제목"></div>
         <div class="sec">⑶ 표시</div>
         <div class="field"><label class="chk"><input type="checkbox" data-n="showPage"> 쪽수 추가</label></div>
       </section>
@@ -346,8 +345,8 @@ const FONTS = {
   pixel:'"Galmuri11",monospace'
 };
 const FONT_LIST=[['sans','프리텐다드'],['maru','마루부리'],['ridi','리디바탕'],['noto','노토 산스'],['pixel','픽셀']];
-const RATIOS = {auto:'auto','1:1':'1 / 1','4:5':'4 / 5',line:'auto'};
-const NONAME='(캐릭터 이름)';
+const RATIOS = {auto:'auto','1:1':'1 / 1','4:5':'4 / 5'};
+const NONAME='캐릭터 이름';
 
 /* ---------- 데이터 (처음엔 완전히 비어 있어요) ---------- */
 function blank(){
@@ -412,7 +411,6 @@ function fmt(t){
   s=s.replace(/\*\*([^*\n]+)\*\*/g,'<b class="b">$1</b>');
   s=s.replace(/__([^_\n]+)__/g,'<u>$1</u>');
   s=s.replace(/==([^=\n]+)==/g,'<mark>$1</mark>');
-  s=s.replace(/(^|\s)-([^-\n]+)-(?=\s|$|[.,!?])/g,'$1<span class="hide">$2</span>');
   return s.replace(/\n/g,'<br>');
 }
 function dateStr(t){
@@ -445,8 +443,7 @@ $('#pane-style').innerHTML=`
 
   <div class="sec">⑶ 화면</div>
   ${seg('theme','색상',[['black','검정'],['gray','회색'],['white','흰색']])}
-  ${seg('ratio','비율',[['auto','자유'],['1:1','1:1'],['4:5','4:5'],['line','한 줄']])}
-  <p class="hint">한 줄: 얇고 긴 모양이에요. 쪽마다 첫 번째 내용 하나만 나와요.</p>
+  ${seg('ratio','비율',[['auto','자유'],['1:1','1:1'],['4:5','4:5']])}
 `;
 
 function outFmt(k,v){ return +v+'px'; }
@@ -491,7 +488,7 @@ function renderTabs(){
 function renderEditor(){
   $('#chars').innerHTML=S.chars.map((c,i)=>`
     <div class="row crow">
-      <input type="text" value="${attr(c.name)}" data-k="cn" data-i="${i}" placeholder="(캐릭터 이름)" aria-label="캐릭터 이름">
+      <input type="text" value="${attr(c.name)}" data-k="cn" data-i="${i}" placeholder="캐릭터 이름" aria-label="캐릭터 이름">
       <button class="sm" data-k="cd" data-i="${i}" aria-label="캐릭터 삭제">✕</button>
     </div>`).join('');
   const total=T().length;
@@ -518,7 +515,7 @@ function renderEditor(){
         ${!narr?`<div class="opt"><span>누가</span><div class="picks">
           ${S.chars.map((x,n)=>pick('tc',i,`data-c="${x.id}"`,x.id===t.c,`<sup>${n+1}</sup> ${esc(x.name||NONAME)}`)).join('')}
         </div></div>`:''}
-        <textarea data-k="tt" data-i="${i}" aria-label="내용" placeholder="(내용을 입력하세요.)">${esc(t.text)}</textarea>
+        <textarea data-k="tt" data-i="${i}" aria-label="내용" placeholder="내용을 입력하세요.">${esc(t.text)}</textarea>
         <div class="bar" style="margin-top:8px">
           <button class="sm" data-k="tf" data-i="${i}" data-m='"'>"대사"</button>
           <button class="sm" data-k="tf" data-i="${i}" data-m="**"><b>굵게</b></button>
@@ -540,7 +537,7 @@ function renderFrame(){
   const I=S.info;
   $('#pHead').textContent=I.title||'010-XXXX-XXXX';
   $('#pSub').textContent=I.mark||'';
-  $('#pFoot').innerHTML=I.showPage?`<span class="r"><span>${p2(S.cur+1)} / ${p2(S.pages.length)}</span></span>`:'';
+  $('#pFoot').innerHTML=I.showPage?`<span class="r"><span class="pg">${p2(S.cur+1)} / ${p2(S.pages.length)}</span></span>`:'';
 }
 function renderPreview(){
   const line=S.style.ratio==='line';
@@ -551,9 +548,9 @@ function renderPreview(){
     const body=fmt(line?(t.text||'').replace(/\s*\n\s*/g,' '):t.text);
     if(t.shape==='narr'||!c) return empty?'':`<div class="narr t">${body}</div>`;
     const skip=empty?' data-html2canvas-ignore':'';
-    return `<div class="bub t"${skip}><span class="nm"><span class="idx"><sup>${ci+1}</sup></span>${esc(c.name||NONAME)}<span class="co">:</span></span><span class="tx">${empty?'<span class="ph">(내용을 입력하세요.)</span>':body}</span></div>`;
+    return `<div class="bub t"${skip}><span class="nm"><span class="idx"><sup>${ci+1}</sup></span>${esc(c.name||NONAME)}<span class="co">:</span></span><span class="tx">${empty?'<span class="ph">내용을 입력하세요.</span>':body}</span></div>`;
   }).join('');
-  $('#pBody').innerHTML=html||'<div class="ph" data-html2canvas-ignore>(내용을 입력하세요.)</div>';
+  $('#pBody').innerHTML=html||'<div class="ph" data-html2canvas-ignore>내용을 입력하세요.</div>';
   renderFrame();
   persist();
 }
@@ -580,12 +577,9 @@ document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-del]')){ e.preventDefault(); e.target.click(); }
 });
 document.addEventListener('click',e=>{
-  const h=e.target.closest('.hide'); if(h){ h.classList.toggle('on'); return; }
-
   const del=e.target.closest('[data-del]');
   if(del){
-    const n=+del.dataset.del, filled=S.pages[n].turns.some(t=>(t.text||'').trim());
-    if(filled&&!confirm(`${p2(n+1)}쪽을 삭제할까요?`)) return;
+    const n=+del.dataset.del;
     S.pages.splice(n,1);
     if(S.cur>=n) S.cur=Math.max(0,S.cur-1);
     renderAll(); return;
@@ -610,7 +604,6 @@ document.addEventListener('click',e=>{
     renderEditor(); renderPreview();
   }
   if(k==='td'){
-    if((tr[i].text||'').trim()&&!confirm(`${p2(i+1)}번 내용을 삭제할까요?`)) return;
     tr.splice(i,1); renderEditor(); renderPreview();
   }
   if(k==='tc'){ tr[i].c=b.dataset.c; renderEditor(); renderPreview(); }
@@ -646,11 +639,7 @@ $('#addChar').onclick=()=>{
   const ins=$$('#chars input'); if(ins.length) ins[ins.length-1].focus();
 };
 $('#addTurn').onclick=()=>{
-  const last=T().slice(-1)[0];
-  const cur=S.chars.find(c=>c.id===(last&&last.c));
-  const idx=cur?(S.chars.indexOf(cur)+1)%S.chars.length:0;
-  const c=S.chars[idx];
-  T().push({c:c?c.id:'',shape:c?'bubble':'narr',text:'',o:true});
+  T().push({c:'',shape:'narr',text:'',o:true});
   renderEditor(); renderPreview();
   const tx=$$('#turns textarea'); if(tx.length) tx[tx.length-1].focus();
 };
