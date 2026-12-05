@@ -231,7 +231,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 .ph{color:rgba(var(--ink-rgb),.4)}
 .t .q{color:rgb(var(--ink-rgb));font-weight:600}
 .t b.b{font-weight:800}
-.t u{text-underline-offset:3px}
+.t i{font-style:italic}
 .t mark{background:rgba(var(--ink-rgb),.16);color:rgb(var(--ink-rgb));padding:0 3px;border-radius:0}
 .nm{font-weight:600;font-size:1em;color:rgb(var(--ink-rgb))}
 .bub{line-height:1.5}
@@ -268,7 +268,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
   </svg>
 
   <!-- ===== 미리보기 (고정) ===== -->
-  <section class="stage" aria-label="미리보기">
+  <section class="stage wide" aria-label="미리보기">
     <div class="stop">
       <div class="ptabs" id="ptabs" role="tablist" aria-label="쪽"></div>
       <div class="acts">
@@ -308,11 +308,12 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
           <table class="how">
             <tr>
               <td><b>"대사"</b> <span>지문</span></td>
-              <td><b class="heavy">굵게</b></td>
+              <td><b class="heavy">볼드체</b></td>
+              <td><i>이탤릭체</i></td>
               <td><mark>강조</mark></td>
             </tr>
-            <tr class="code"><td>"대사" 지문</td><td>**굵게**</td><td>==강조==</td></tr>
-            <tr class="code"><td colspan="3">쪽 : 미리보기 위에 +로 추가하고 ✕로 삭제해요.</td></tr>
+            <tr class="code"><td>"대사" 지문</td><td>**볼드체**</td><td>__이탤릭체__</td><td>==강조==</td></tr>
+            <tr class="code"><td colspan="4">쪽 : 미리보기 위에 +로 추가하고 ✕로 삭제해요.</td></tr>
           </table>
 
         <div class="sechead"><span class="sec">⑶ 내용</span><button class="mini" id="foldAll">전부 접기</button></div>
@@ -352,14 +353,13 @@ const FONTS = {
   pixel:'"Galmuri11",monospace'
 };
 const FONT_LIST=[['sans','프리텐다드'],['maru','마루부리'],['ridi','리디바탕'],['noto','노토 산스'],['pixel','픽셀']];
-const RATIOS = {auto:'auto','1:1':'1 / 1','4:5':'4 / 5'};
 const NONAME='캐릭터 이름';
 
 /* ---------- 데이터 (처음엔 완전히 비어 있어요) ---------- */
 function blank(){
   return {
     v:8, chars:[{id:uid(),name:''},{id:uid(),name:''}], pages:[{turns:[]}], cur:0,
-    style:{font:'sans',size:15,pg:6,align:'left',wb:'word',theme:'gray',ratio:'auto'},
+    style:{font:'sans',size:15,pg:6,align:'left',wb:'word',theme:'gray'},
     info:{title:'',mark:'',showPage:false,showDate:false}
   };
 }
@@ -380,8 +380,7 @@ function merge(o){
   ['ls','lh','qw','pad','bg'].forEach(k=>delete style[k]);
   if(!FONTS[style.font]) style.font={serif:'maru',myeongjo:'maru',batang:'pixel'}[style.font]||'sans';
   if(!['black','gray','white'].includes(style.theme)) style.theme='gray';
-  if(!RATIOS[style.ratio]) style.ratio='auto';
-  delete style.bub; delete style.layout;
+  delete style.bub; delete style.layout; delete style.ratio;
   if(!(o.v>=7)&&style.pg===14) style.pg=6;
   const info=Object.assign(d.info,o.info||{});
   if(o.info&&o.info.page&&o.info.showPage===undefined) info.showPage=true;
@@ -416,7 +415,7 @@ function fmt(t){
   let s=esc(t);
   s=s.replace(/"([^"\n]+)"|“([^”\n]+)”/g,m=>`<span class="q">${m}</span>`);
   s=s.replace(/\*\*([^*\n]+)\*\*/g,'<b class="b">$1</b>');
-  s=s.replace(/__([^_\n]+)__/g,'<u>$1</u>');
+  s=s.replace(/__([^_\n]+)__/g,'<i>$1</i>');
   s=s.replace(/==([^=\n]+)==/g,'<mark>$1</mark>');
   return s.replace(/\n/g,'<br>');
 }
@@ -450,7 +449,6 @@ $('#pane-style').innerHTML=`
 
   <div class="sec">⑶ 화면</div>
   ${seg('theme','색상',[['black','검정'],['gray','회색'],['white','흰색']])}
-  ${seg('ratio','비율',[['auto','자유'],['1:1','1:1'],['4:5','4:5']])}
 `;
 
 function outFmt(k,v){ return +v+'px'; }
@@ -468,15 +466,13 @@ function syncControls(){
 }
 function applyStyle(){
   const s=S.style, p=$('#paper');
-  p.className='paper th-'+s.theme+(s.ratio==='line'?' line':'');
+  p.className='paper th-'+s.theme;
   const set=(k,v)=>p.style.setProperty(k,v);
   set('--ff',FONTS[s.font]||FONTS.sans);
   set('--fs',s.size+'px');
   set('--pg',s.pg+'px');
   set('--ta',s.align);
   set('--wb',s.wb==='word'?'keep-all':'normal');
-  $('.stage').classList.toggle('wide',s.ratio!=='line');
-  p.style.aspectRatio=RATIOS[s.ratio]||'auto';
 }
 
 /* ---------- 렌더 ---------- */
@@ -525,7 +521,8 @@ function renderEditor(){
         <textarea data-k="tt" data-i="${i}" aria-label="내용" placeholder="내용을 입력하세요.">${esc(t.text)}</textarea>
         <div class="bar" style="margin-top:8px">
           <button class="sm" data-k="tf" data-i="${i}" data-m='"'>"대사"</button>
-          <button class="sm" data-k="tf" data-i="${i}" data-m="**"><b>굵게</b></button>
+          <button class="sm" data-k="tf" data-i="${i}" data-m="**" aria-label="굵게" title="굵게"><b>B</b></button>
+          <button class="sm" data-k="tf" data-i="${i}" data-m="__" aria-label="기울기" title="기울기"><i>I</i></button>
           <button class="sm" data-k="tf" data-i="${i}" data-m="==">강조</button>
         </div>
       </div>`:''}
@@ -547,12 +544,10 @@ function renderFrame(){
   $('#pFoot').innerHTML=I.showPage?`<span class="r"><span class="pg">${p2(S.cur+1)} / ${p2(S.pages.length)}</span></span>`:'';
 }
 function renderPreview(){
-  const line=S.style.ratio==='line';
-  const first=T().find(t=>(t.text||'').trim())||T().find(t=>t.shape!=='narr'&&S.chars.some(c=>c.id===t.c));
-  const html=(line?(first?[first]:[]):T()).map(t=>{
+  const html=T().map(t=>{
     const ci=S.chars.findIndex(x=>x.id===t.c), c=S.chars[ci];
     const empty=!(t.text||'').trim();
-    const body=fmt(line?(t.text||'').replace(/\s*\n\s*/g,' '):t.text);
+    const body=fmt(t.text);
     if(t.shape==='narr'||!c) return empty?'':`<div class="narr t">${body}</div>`;
     const skip=empty?' data-html2canvas-ignore':'';
     return `<div class="bub t"${skip}><span class="nm"><span class="idx"><sup>${ci+1}</sup></span>${esc(c.name||NONAME)}<span class="co">:</span></span><span class="tx">${empty?'<span class="ph">내용을 입력하세요.</span>':body}</span></div>`;
@@ -700,10 +695,7 @@ $('#saveAll').onclick=async()=>{
 /* ---------- 미리보기 크기 맞추기 ---------- */
 function fitPaper(){
   const box=$('#fit'), p=$('#paper');
-  let k=Math.min(1,box.clientWidth/p.offsetWidth);
-  // 폰: 1:1, 4:5는 전체 모양이 한눈에 보이도록 높이에도 맞춤
-  if(innerWidth<900&&(S.style.ratio==='1:1'||S.style.ratio==='4:5'))
-    k=Math.min(k,Math.max(160,innerHeight*.56-86)/p.offsetHeight);
+  const k=Math.min(1,box.clientWidth/p.offsetWidth);
   p.style.transform=k<1?`scale(${k})`:'';
   p.style.marginLeft=Math.max(0,(box.clientWidth-p.offsetWidth*k)/2)+'px';
   box.style.height=p.offsetHeight*k+'px';
