@@ -301,7 +301,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
       </div>
 
       <section class="panel" id="pane-talk">
-        <div class="sechead"><span class="sec">⑴ 캐릭터</span><button class="btn main" id="addChar" aria-label="캐릭터 추가" title="캐릭터 추가">+</button></div>
+        <div class="sechead"><span class="sec">⑴ 인물</span><button class="btn main" id="addChar" aria-label="인물 추가" title="인물 추가">+</button></div>
         <div id="chars"></div>
 
         <div class="sec">⑵ 사용 법</div>
@@ -328,7 +328,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
         <div class="sec">⑴ 제목</div>
         <div class="field"><input type="text" data-n="title" placeholder="010-XXXX-XXXX" aria-label="제목"></div>
         <div class="sec">⑵ 부제목</div>
-        <div class="field"><input type="text" data-n="mark" placeholder="@제작자 아이디 혹은 캐릭터 이름" aria-label="부제목"></div>
+        <div class="field"><input type="text" data-n="mark" placeholder="@제작자 아이디 혹은 인물 이름" aria-label="부제목"></div>
         <div class="sec">⑶ 표시</div>
         <div class="field"><label class="chk"><input type="checkbox" data-n="showPage"> 쪽수 추가</label></div>
       </section>
@@ -492,7 +492,7 @@ function renderEditor(){
   $('#chars').innerHTML=S.chars.map((c,i)=>`
     <div class="row crow">
       <input type="text" value="${attr(c.name)}" data-k="cn" data-i="${i}" placeholder="캐릭터 이름" aria-label="캐릭터 이름">
-      <button class="sm" data-k="cd" data-i="${i}" aria-label="캐릭터 삭제">✕</button>
+      <button class="sm" data-k="cd" data-i="${i}" aria-label="인물 삭제">✕</button>
     </div>`).join('');
   const total=T().length;
   const pick=(k,i,attrs,on,label)=>`<button type="button" class="pick${on?' on':''}" data-k="${k}" data-i="${i}" ${attrs} aria-pressed="${on}">${label}</button>`;
