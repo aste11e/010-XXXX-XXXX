@@ -314,7 +314,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
         <div class="sechead"><span class="sec">⑴ 인물</span><button class="btn main" id="addChar" aria-label="인물 추가" title="인물 추가">+</button></div>
         <div id="chars"></div>
 
-        <div class="sec">⑵ 사용 법</div>
+        <div class="sec">⑵ 사용법</div>
           <table class="how">
             <tr>
               <td><b>"대사"</b> <span>지문</span></td>
@@ -458,12 +458,12 @@ $('#pane-style').innerHTML=`
   ${rng('pg','문단 간격',0,48,2)}
 
   <div class="sec">⑵ 배치</div>
-  ${seg('align','정렬',[['left','왼쪽'],['center','가운데'],['right','오른쪽'],['justify','양쪽']])}
-  ${seg('wb','줄바꿈',[['word','단어 단위'],['char','글자 단위']])}
+  ${seg('align','줄 맞춤',[['left','왼쪽'],['center','가운데'],['right','오른쪽'],['justify','양쪽']])}
+  ${seg('wb','줄 바꿈',[['word','단어 단위'],['char','글자 단위']])}
 
   <div class="sec">⑶ 화면</div>
   ${seg('theme','색상',[['black','검정'],['gray','회색'],['white','흰색']])}
-  ${seg('shape','크기',[['fit','맞춤'],['wide','가로형'],['tall','세로형']])}
+  ${seg('shape','비율',[['fit','맞춤'],['wide','가로형'],['tall','세로형']])}
 `;
 
 function outFmt(k,v){ return +v+'px'; }
