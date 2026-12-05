@@ -87,6 +87,7 @@ button{cursor:pointer}
 .panel > .sec:first-child{margin-top:0}
 .sechead{display:flex;justify-content:space-between;align-items:center;margin:30px 0 14px}
 .sechead .sec{margin:0}
+.panel > .sechead:first-child{margin-top:0}
 .mini{border:1px solid var(--soft);background:none;border-radius:99px;padding:2px 11px;font-size:12px;color:var(--ink)}
 .mini:hover{background:var(--ink);color:#0B0B0B}
 .field{margin:0 0 18px}
@@ -110,7 +111,7 @@ textarea{resize:vertical;min-height:72px;line-height:1.6}
 .btn.main{background:var(--ink);color:#0B0B0B;border-color:var(--ink)}
 .btn.main:hover{opacity:.82}
 .btn:disabled{opacity:.5;cursor:default}
-#addTurn{min-width:44px;height:36px;font-size:18px;line-height:1}
+#addChar,#addTurn{min-width:44px;height:36px;font-size:18px;line-height:1}
 .sm{border:1px solid var(--soft);background:none;border-radius:99px;padding:3px 12px;font-size:12px}
 .sm:hover{background:var(--ink);color:#0B0B0B;border-color:var(--ink)}
 
@@ -130,7 +131,7 @@ textarea{resize:vertical;min-height:72px;line-height:1.6}
 .ic:hover:not(:disabled){background:var(--ink);color:#0B0B0B}
 .ic:disabled{opacity:.3;cursor:default}
 .opt{display:flex;gap:12px;align-items:flex-start;margin-bottom:8px}
-.opt > span{flex:none;width:28px;padding-top:6px;color:var(--sub);font-size:12px}
+.opt > span{flex:none;width:34px;padding-top:6px;color:var(--sub);font-size:12px}
 .picks{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
 .pick{border:1px solid var(--soft);background:none;border-radius:10px;padding:5px 14px;overflow-wrap:anywhere}
 .pick.on{background:var(--ink);color:#0B0B0B;border-color:var(--ink)}
@@ -224,10 +225,10 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 .line .bub .tx{flex:1;min-width:0;margin:0;padding:0}
 .p-body > *{margin:0 0 var(--pg)}
 .p-body > *:last-child{margin-bottom:0}
-.t{color:rgba(var(--ink-rgb),.55)}
-.ph{color:rgba(var(--ink-rgb),.4)}
 .idx{display:inline-block;width:.8em}
 .idx sup{font-size:.75em;line-height:0}
+.t{color:rgba(var(--ink-rgb),.55)}
+.ph{color:rgba(var(--ink-rgb),.4)}
 .t .q{color:rgb(var(--ink-rgb));font-weight:600}
 .t b.b{font-weight:800}
 .t u{text-underline-offset:3px}
@@ -300,9 +301,8 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
       </div>
 
       <section class="panel" id="pane-talk">
-        <div class="sec">⑴ 캐릭터</div>
+        <div class="sechead"><span class="sec">⑴ 캐릭터</span><button class="btn main" id="addChar" aria-label="캐릭터 추가" title="캐릭터 추가">+</button></div>
         <div id="chars"></div>
-        <button class="btn" id="addChar">+ 캐릭터</button>
 
         <div class="sec">⑵ 사용 법</div>
           <table class="how">
@@ -516,11 +516,11 @@ function renderEditor(){
         <button class="ic" data-k="td" data-i="${i}" aria-label="삭제" title="삭제">✕</button>
       </div>
       ${open?`<div class="tbody">
-        <div class="opt"><span>모양</span><div class="picks">
-          ${pick('ts',i,'data-v="bubble"',!narr,'말풍선')}${pick('ts',i,'data-v="narr"',narr,'나레이션')}
+        <div class="opt"><div class="picks">
+          ${pick('ts',i,'data-v="narr"',narr,'나레이션')}${pick('ts',i,'data-v="bubble"',!narr,'말풍선')}
         </div></div>
-        ${!narr?`<div class="opt"><span>누가</span><div class="picks">
-          ${S.chars.map((x,n)=>pick('tc',i,`data-c="${x.id}"`,x.id===t.c,`<sup>${n+1}</sup> ${esc(x.name||NONAME)}`)).join('')}
+        ${!narr?`<div class="opt"><span>who?</span><div class="picks">
+          ${S.chars.map(x=>pick('tc',i,`data-c="${x.id}"`,x.id===t.c,esc(x.name||NONAME))).join('')}
         </div></div>`:''}
         <textarea data-k="tt" data-i="${i}" aria-label="내용" placeholder="내용을 입력하세요.">${esc(t.text)}</textarea>
         <div class="bar" style="margin-top:8px">
