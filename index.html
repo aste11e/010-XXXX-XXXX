@@ -221,6 +221,13 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 .bub .nm,.bub .tx{display:block}
 .bub .tx{padding-left:.8em;margin-top:.35em}
 .nm .co{margin-left:.3em}
+/* 01 탭이 항상 폴더와 이어지게 */
+.folder{border-top-left-radius:0}
+/* 탭 선이 폴더 윗선을 넘지 않게: 선택 안 한 탭은 선 바로 위에서 끝남 */
+.ptab{border-color:var(--line);margin-bottom:1px}
+.ptab[aria-selected=true]{margin-bottom:0}
+.ptab.add{border-color:var(--soft)}
+.p-date{font-size:9.5px}
 </style>
 </head>
 <body>
