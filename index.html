@@ -54,7 +54,7 @@ button{cursor:pointer}
 .msg{font-size:12px;color:var(--sub)}
 .sbody{flex:1;min-height:0;overflow:auto;padding:0 32px 32px}
 .stage{--pw:640px}
-.stage.wide{--pw:840px}
+.stage.wide{--pw:800px}
 .stop{width:100%;max-width:calc(var(--pw) + 64px);margin-inline:auto}
 .folder{width:100%;margin-inline:auto;max-width:var(--pw);background:#2A2A2A;border:1px solid var(--line);border-radius:18px;padding:18px}
 .folder.first{border-top-left-radius:0}
@@ -194,6 +194,13 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 .p-foot .pg{display:inline-block;padding:3px 6px;background:rgb(var(--ink-rgb));color:var(--frame);border-radius:0;
   font:800 10.5px/1.25 "Montserrat","Pretendard",sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 
+/* 꾸밈 요소를 끄면 단색 배경 + 내용만 */
+.paper.plain .p-top,.paper.plain .p-foot{display:none}
+.paper.plain{padding:64px 120px}
+.paper.plain .p-card{padding-top:0;justify-content:center;line-height:2.4}
+.paper.plain .p-body{flex:none}
+.paper.plain .bub .tx{padding-left:0}
+
 /* 한 줄 모드 */
 .paper.line{min-height:0;padding:18px 22px}
 .line .p-top{padding-bottom:14px}
@@ -204,7 +211,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 
 /* 발췌 상자 크기는 PC·모바일 모두 같음 (폰에서는 미리보기만 줄여서 보여줌) */
 #fit{position:relative;overflow:hidden}
-#fit > .paper{width:800px;transform-origin:0 0}
+#fit > .paper{width:760px;transform-origin:0 0}
 #fit > .paper.line{width:600px}
 @media(max-width:899px){
   /* 스크롤바가 생겼다 없어져도 화면 폭이 변하지 않게 자리를 항상 확보 */
@@ -331,6 +338,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
         <div class="field"><input type="text" data-n="mark" placeholder="@제작자 아이디 혹은 인물 이름" aria-label="부제목"></div>
         <div class="sec">⑶ 표시</div>
         <div class="field"><label class="chk"><input type="checkbox" data-n="showPage"> 쪽수 추가</label></div>
+        <div class="field"><label class="chk"><input type="checkbox" data-n="showDeco"> 꾸밈 요소</label></div>
       </section>
     </div>
   </section>
@@ -359,8 +367,8 @@ const NONAME='캐릭터 이름';
 function blank(){
   return {
     v:8, chars:[{id:uid(),name:''},{id:uid(),name:''}], pages:[{turns:[]}], cur:0,
-    style:{font:'sans',size:15,pg:6,align:'left',wb:'word',theme:'gray'},
-    info:{title:'',mark:'',showPage:false,showDate:false}
+    style:{font:'sans',size:15,pg:6,align:'left',wb:'word',theme:'gray',shape:'fit'},
+    info:{title:'',mark:'',showPage:false,showDate:false,showDeco:true}
   };
 }
 function toPages(turns){
@@ -380,7 +388,8 @@ function merge(o){
   ['ls','lh','qw','pad','bg'].forEach(k=>delete style[k]);
   if(!FONTS[style.font]) style.font={serif:'maru',myeongjo:'maru',batang:'pixel'}[style.font]||'sans';
   if(!['black','gray','white'].includes(style.theme)) style.theme='gray';
-  delete style.bub; delete style.layout; delete style.ratio;
+  if(!['wide','tall'].includes(style.shape)) style.shape='fit';
+  delete style.bub; delete style.layout; delete style.ratio; delete style.w; delete style.h;
   if(!(o.v>=7)&&style.pg===14) style.pg=6;
   const info=Object.assign(d.info,o.info||{});
   if(o.info&&o.info.page&&o.info.showPage===undefined) info.showPage=true;
@@ -449,6 +458,7 @@ $('#pane-style').innerHTML=`
 
   <div class="sec">⑶ 화면</div>
   ${seg('theme','색상',[['black','검정'],['gray','회색'],['white','흰색']])}
+  ${seg('shape','크기',[['fit','맞춤'],['wide','가로형'],['tall','세로형']])}
 `;
 
 function outFmt(k,v){ return +v+'px'; }
@@ -466,8 +476,10 @@ function syncControls(){
 }
 function applyStyle(){
   const s=S.style, p=$('#paper');
-  p.className='paper th-'+s.theme;
+  p.className='paper th-'+s.theme+(S.info.showDeco?'':' plain');
   const set=(k,v)=>p.style.setProperty(k,v);
+  // 가로형: 760×398 (1000:524), 세로형: 760×1013 (3:4) · 내용이 더 길면 아래로 늘어남
+  p.style.minHeight={wide:'398px',tall:'1013px'}[s.shape]||'';
   set('--ff',FONTS[s.font]||FONTS.sans);
   set('--fs',s.size+'px');
   set('--pg',s.pg+'px');
@@ -539,6 +551,7 @@ function renderInfoFields(){
 }
 function renderFrame(){
   const I=S.info;
+  $('#paper').classList.toggle('plain',!I.showDeco);
   $('#pHead').textContent=I.title||'010-XXXX-XXXX';
   $('#pSub').textContent=I.mark||'';
   $('#pFoot').innerHTML=I.showPage?`<span class="r"><span class="pg">${p2(S.cur+1)} / ${p2(S.pages.length)}</span></span>`:'';
@@ -664,7 +677,7 @@ async function snap(){
   el.style.transform='none';
   el.style.width=$('#paper').offsetWidth+'px';
   holder.appendChild(el); document.body.appendChild(holder);
-  try{ return await html2canvas(el,{scale:Math.max(2,1600/parseFloat(el.style.width)),backgroundColor:null,useCORS:true}); }
+  try{ return await html2canvas(el,{scale:S.style.shape==='tall'?2:Math.max(2,1600/parseFloat(el.style.width)),backgroundColor:null,useCORS:true}); }
   finally{ holder.remove(); }
 }
 function download(canvas,suffix){
