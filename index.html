@@ -228,10 +228,29 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 .ptab[aria-selected=true]{margin-bottom:0}
 .ptab.add{border-color:var(--soft)}
 .p-date{font-size:9.5px}
+/* PC: 선을 화면 끝까지, 편집창과 스크롤바는 오른쪽 끝, 왼쪽 위 로고 */
+.logo{display:none}
+@media(min-width:900px){
+  .app{--side:min(500px,44vw);grid-template-columns:minmax(0,1fr) var(--side);column-gap:0;padding-left:60px}
+  .stage{z-index:auto;background:transparent}
+  .app::before{content:"";position:fixed;left:0;right:min(500px,44vw);top:calc(var(--top) - 1px);height:1px;background:var(--line);z-index:0}
+  .sbody{position:relative;z-index:1}
+  .stage .stop{margin-top:68px}
+  .stage .folder{border-top-right-radius:18px}
+  .editor{scrollbar-width:thin;scrollbar-color:#3A3A3A transparent}
+  .logo{display:block;position:fixed;left:12px;top:1px;z-index:4}
+  .paper .p-card{font-size:calc(var(--fs) * 1.4)}
+}
 </style>
 </head>
 <body>
 <div class="app">
+  <svg class="logo" width="82" height="72" viewBox="0 0 82 72" role="img" aria-label="010">
+    <defs><path id="n010" d="M8 0h4a8 8 0 018 8v6a8 8 0 01-8 8H8a8 8 0 01-8-8V8a8 8 0 018-8zM9 7a2 2 0 00-2 2v4a2 2 0 002 2h2a2 2 0 002-2V9a2 2 0 00-2-2zM26 0h12v22h-8V7h-7V4zM49 0h4a8 8 0 018 8v6a8 8 0 01-8 8h-4a8 8 0 01-8-8V8a8 8 0 018-8zM50 7a2 2 0 00-2 2v4a2 2 0 002 2h2a2 2 0 002-2V9a2 2 0 00-2-2z"/></defs>
+    <use href="#n010" transform="translate(23 5.5) rotate(90)" fill="#EDEDED" fill-rule="evenodd"/>
+    <use href="#n010" transform="translate(52 5.5) rotate(90)" fill="none" stroke="#EDEDED" stroke-width="1"/>
+    <use href="#n010" transform="translate(81 5.5) rotate(90)" fill="none" stroke="#EDEDED" stroke-width="1"/>
+  </svg>
 
   <!-- ===== 미리보기 (고정) ===== -->
   <section class="stage" aria-label="미리보기">
@@ -269,7 +288,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
           <button class="etab" role="tab" data-et="style">꾸미기</button>
           <button class="etab" role="tab" data-et="info">설정</button>
         </div>
-        <span class="pill" id="pill" aria-label="현재 쪽"></span>
+        <span class="pill" id="pill" aria-label="현재 탭 번호"></span>
       </div>
 
       <section class="panel" id="pane-talk">
@@ -467,9 +486,9 @@ function renderPages(){
   ).join('')+`<button class="ptab add" data-p="add" aria-label="쪽 추가">+</button>`;
   $('#folder').classList.toggle('first',S.cur===0);
   $('#saveAll').hidden=S.pages.length<2;
-  $('#pill').textContent=p2(S.cur+1);
 }
 function renderTabs(){
+  $('#pill').textContent=p2(['talk','style','info'].indexOf(openTab)+1);
   $$('.etab').forEach(b=>b.setAttribute('aria-selected',b.dataset.et===openTab));
   $$('.panel').forEach(p=>{ p.hidden=p.id!=='pane-'+openTab; });
 }
