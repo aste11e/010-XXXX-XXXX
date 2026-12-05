@@ -171,7 +171,9 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 .paper.th-white{--frame:#EDEDED; --rule:#C0C0C0}
 
 /* 오른쪽 위 접힌 모서리 (SVG라 사선이 매끄러움) */
-.fold{position:absolute;top:-2px;right:-2px;display:block}
+.fold{position:absolute;top:0;right:0;display:block}
+.paper{background:linear-gradient(225deg,transparent 37.5px,var(--frame) 37.5px)}
+.paper.plain{background:var(--frame)}
 .paper.plain .fold{display:none}
 
 /* 위: 제목 */
@@ -291,7 +293,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
     <div class="sbody">
       <div class="folder first" id="folder">
         <div id="fit"><div class="paper" id="paper">
-          <svg class="fold" width="54" height="54" viewBox="0 -2 54 54" aria-hidden="true"><path d="M0 0V-2H54V54Z" fill="#2A2A2A"/><path id="flap" d="M0 0L52 52H0Z" fill="#8C8C8C"/></svg>
+          <svg class="fold" width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path id="flap" d="M0 0L52 52H0Z" fill="#8C8C8C"/></svg>
           <div class="p-top"><div class="p-sub" id="pSub"></div><div class="p-title" id="pHead"></div></div>
           <div class="p-card"><div class="p-body" id="pBody"></div></div>
           <div class="p-foot" id="pFoot"></div>
