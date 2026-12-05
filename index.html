@@ -446,7 +446,7 @@ $('#pane-style').innerHTML=`
   <div class="sec">⑴ 글</div>
   <div class="field"><div class="label"><span>글씨체</span></div>
     <div class="chips" role="group" aria-label="글씨체" data-s="font">
-      ${FONT_LIST.map(([v,l])=>`<button type="button" class="chip" data-v="${v}" style="font-family:${FONTS[v]}">${l}</button>`).join('')}
+      ${FONT_LIST.map(([v,l])=>`<button type="button" class="chip" data-v="${v}" style="font-family:${attr(FONTS[v])}">${l}</button>`).join('')}
     </div>
   </div>
   ${rng('size','글자 크기',7,15,0.5)}
