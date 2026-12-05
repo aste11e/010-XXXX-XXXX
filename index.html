@@ -170,11 +170,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 .paper.th-black{--ink-rgb:237,237,237; --frame:#0B0B0B; --rule:#383838}
 .paper.th-white{--frame:#EDEDED; --rule:#C0C0C0}
 
-/* 오른쪽 위 접힌 모서리 (SVG라 사선이 매끄러움) */
-.fold{position:absolute;top:0;right:0;display:block}
-.paper{background:linear-gradient(225deg,transparent 37.5px,var(--frame) 37.5px)}
 .paper.plain{background:var(--frame)}
-.paper.plain .fold{display:none}
 
 /* 위: 제목 */
 .p-top{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0 0 28px;border-bottom:1px solid var(--rule)}
@@ -293,7 +289,6 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
     <div class="sbody">
       <div class="folder first" id="folder">
         <div id="fit"><div class="paper" id="paper">
-          <svg class="fold" width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path id="flap" d="M0 0L52 52H0Z" fill="#8C8C8C"/></svg>
           <div class="p-top"><div class="p-sub" id="pSub"></div><div class="p-title" id="pHead"></div></div>
           <div class="p-card"><div class="p-body" id="pBody"></div></div>
           <div class="p-foot" id="pFoot"></div>
@@ -369,6 +364,7 @@ const FONTS = {
 };
 const FONT_LIST=[['sans','프리텐다드'],['maru','마루부리'],['ridi','리디바탕'],['noto','노토 산스'],['pixel','픽셀']];
 const NONAME='캐릭터 이름';
+const VER='v8';
 const FLAP={gray:'#8C8C8C',white:'#C9C9C9',black:'#4A4A4A'};
 
 /* ---------- 데이터 (처음엔 완전히 비어 있어요) ---------- */
@@ -488,7 +484,6 @@ function applyStyle(){
   const set=(k,v)=>p.style.setProperty(k,v);
   // 가로형: 760×398 (1000:524), 세로형: 760×1013 (3:4) · 내용이 더 길면 아래로 늘어남
   p.style.minHeight={wide:'398px',tall:'1013px'}[s.shape]||'';
-  $('#flap').setAttribute('fill',FLAP[s.theme]);
   set('--ff',FONTS[s.font]||FONTS.sans);
   set('--fs',s.size+'px');
   set('--pg',s.pg+'px');
@@ -689,10 +684,7 @@ async function snap(){
   el.style.marginLeft='0';
   el.style.width=orig.offsetWidth+'px';
   if(deco){
-    // html2canvas가 못 그리는 그라데이션·SVG 모서리는 빼고, 나중에 캔버스에 직접 그림
-    const frame=getComputedStyle(orig).getPropertyValue('--frame').trim();
-    el.style.background=frame;
-    const f=el.querySelector('.fold'); if(f) f.style.display='none';
+    el.style.background=getComputedStyle(orig).getPropertyValue('--frame').trim();
   }
   holder.appendChild(el); document.body.appendChild(holder);
   const W=el.offsetWidth;
@@ -724,7 +716,7 @@ async function snap(){
     base.drawImage(raw,0,0);
     const ctx=canvas.getContext('2d');
     const k=canvas.width/W;
-    if(deco){
+    if(deco) try{
       // 1) 제목·쪽수: 상자를 다시 칠하고 글자를 정중앙에 그림 (측정 실패 시 건드리지 않음)
       labels.forEach(L=>{
         try{
@@ -742,20 +734,7 @@ async function snap(){
           ctx.restore();
         }catch(e){ try{ctx.restore();}catch(_){} }
       });
-      // 2) 오른쪽 위 삼각형을 투명하게 잘라냄
-      const F=52*k, w=canvas.width;
-      ctx.save();
-      ctx.globalCompositeOperation='destination-out';
-      ctx.beginPath();
-      ctx.moveTo(w-F,0); ctx.lineTo(w,0); ctx.lineTo(w,F); ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-      // 3) 접힌 조각 그리기
-      ctx.fillStyle=FLAP[S.style.theme]||FLAP.gray;
-      ctx.beginPath();
-      ctx.moveTo(w-F,0); ctx.lineTo(w,F); ctx.lineTo(w-F,F); ctx.closePath();
-      ctx.fill();
-    }
+    }catch(e){ alert('모서리·글자 처리 오류('+VER+'): '+(e&&e.message||e)); }
     return canvas;
   }
   finally{ holder.remove(); }
@@ -768,8 +747,8 @@ function download(canvas,suffix){
 }
 $('#save').onclick=async()=>{
   const btn=$('#save'); btn.disabled=true; btn.textContent='저장 중…';
-  try{ download(await snap(),S.pages.length>1?S.cur+1:''); }
-  catch(err){ alert('이미지 저장에 실패했어요. 새로고침 후 다시 시도해 주세요.'); }
+  try{ download(await snap(),S.pages.length>1?S.cur+1:''); msg('저장됨 · '+VER); }
+  catch(err){ alert('이미지 저장에 실패했어요('+VER+'): '+(err&&err.message||err)); }
   btn.disabled=false; btn.textContent='이미지로 저장';
 };
 $('#saveAll').onclick=async()=>{
