@@ -82,7 +82,7 @@ button{cursor:pointer}
 
 .sec{position:relative;margin:30px 0 14px;font:600 15px var(--ui);color:var(--ink)}
 .sec small{margin-left:8px;font-size:11.5px;font-weight:400;color:var(--sub)}
-.sec::before,.turn::before{content:"";position:absolute;left:-38px;width:9px;height:9px;border-radius:50%;background:var(--ink)}
+.sec::before,.turn::before{content:"";position:absolute;left:-38px;width:9px;height:9px;border-radius:50%;background:var(--line)}
 .sec::before{top:50%;margin-top:-4.5px}
 .panel > .sec:first-child{margin-top:0}
 .sechead{display:flex;justify-content:space-between;align-items:center;margin:30px 0 14px}
@@ -96,7 +96,7 @@ button{cursor:pointer}
 .row select{flex:1;width:auto}
 .crow{position:relative}
 .crow::before{content:"";position:absolute;left:-38px;top:50%;margin-top:-4.5px;width:9px;height:9px;border-radius:50%;
-  border:1.5px solid var(--ink);background:var(--bg)}
+  border:1.5px solid var(--line);background:var(--bg)}
 .hint{color:var(--sub);font-size:12px;margin:8px 0 0}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 
@@ -117,7 +117,7 @@ textarea{resize:vertical;min-height:72px;line-height:1.6}
 /* 턴 = 세로 선 위의 점 */
 .turn{position:relative;margin:0 0 10px;padding-bottom:4px;border-bottom:1px solid var(--soft)}
 .turn:last-child{border-bottom:0}
-.turn::before{top:13px;background:var(--bg);border:1.5px solid var(--ink)}
+.turn::before{top:13px;background:var(--bg);border:1.5px solid var(--line)}
 .thead{display:flex;width:100%;gap:12px;align-items:center;border:0;background:none;padding:6px 0;text-align:left;min-height:34px}
 .thead .no{flex:none;color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums}
 .thead .sum{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--sub)}
@@ -160,17 +160,17 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 
 /* ===== 발췌 상자 (이미지로 저장되는 부분) : 단색 + 얇은 선 ===== */
 .paper{
-  --ink-rgb:11,11,11; --frame:#AAAAAA;
+  --ink-rgb:11,11,11; --frame:#AAAAAA; --rule:#8A8A8A;
   --ff:"Noto Sans KR",sans-serif; --fs:15px; --pg:6px;
   --ta:left; --wb:keep-all;
   position:relative;display:flex;flex-direction:column;min-height:0;
   padding:32px;font-family:var(--ff);background-color:var(--frame);color:rgb(var(--ink-rgb));border-radius:0;
 }
-.paper.th-black{--ink-rgb:237,237,237; --frame:#0B0B0B}
-.paper.th-white{--frame:#EDEDED}
+.paper.th-black{--ink-rgb:237,237,237; --frame:#0B0B0B; --rule:#383838}
+.paper.th-white{--frame:#EDEDED; --rule:#C0C0C0}
 
 /* 위: 제목 */
-.p-top{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0 0 28px;border-bottom:1px solid rgba(var(--ink-rgb),.2)}
+.p-top{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0 0 28px;border-bottom:1px solid var(--rule)}
 .p-title{display:inline-block;max-width:100%;padding:6px 10px;background:rgb(var(--ink-rgb));color:var(--frame);border-radius:0;
   font:800 14px/1.25 "Montserrat","Pretendard",sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
 /* 부제목: 제목과 같은 글꼴·굵기·자간, 크기만 작게 */
@@ -185,7 +185,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 /* 아래: 워터마크 · 쪽수 · 시간 (쪽수를 꺼도 선과 점은 유지) */
 .p-foot{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:40px;padding:0;
   font-size:11.5px;font-weight:600;line-height:18px;color:rgba(var(--ink-rgb),.6);font-variant-numeric:tabular-nums}
-.p-top::after{content:"";position:absolute;left:-3.5px;bottom:-4px;width:7px;height:7px;border-radius:50%;background:rgb(var(--ink-rgb))}
+.p-top::after{content:"";position:absolute;left:-3.5px;bottom:-4px;width:7px;height:7px;border-radius:50%;background:var(--rule)}
 .p-foot:empty{display:none}
 .p-foot .l{min-width:0;overflow-wrap:anywhere}
 .p-foot .r{margin-left:auto;display:flex;gap:16px;flex:none}
@@ -206,6 +206,11 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 #fit > .paper{width:800px;transform-origin:0 0}
 #fit > .paper.line{width:600px}
 @media(max-width:899px){
+  /* 내용이 짧아도 편집창(세로선)이 화면 맨 아래까지 이어지게 */
+  .app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+  .stage{flex:none}
+  .editor{flex:1;display:flex;flex-direction:column}
+  .einner{flex:1}
   .stage{max-height:56vh}
   .stop{padding:0 8px}
   .sbody{padding:0 8px 8px}
