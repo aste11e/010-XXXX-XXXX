@@ -163,19 +163,21 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
   --ff:"Noto Sans KR",sans-serif; --fs:13px; --pg:6px;
   --ta:left; --wb:keep-all;
   position:relative;display:flex;flex-direction:column;gap:14px;min-height:300px;
-  padding:18px;font-family:var(--ff);background-color:var(--frame);background-image:var(--grid);background-size:22px 22px;color:rgb(var(--ink-rgb));border-radius:34px;
+  padding:18px;font-family:var(--ff);background-color:var(--frame);background-image:var(--grid);background-size:22px 22px;color:rgb(var(--ink-rgb));border-radius:0;
 }
 .paper.th-black{--frame:#0B0B0B; --rule:#AAAAAA}
 .th-black .p-foot{color:#EDEDED}
 .paper.th-white{--frame:#EDEDED; --chip:#AAAAAA; --rule:#AAAAAA}
 .paper.th-white .p-card{border:1.5px solid #0B0B0B}
-.p-head{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 10px 6px 14px;border:1px solid var(--rule);border-radius:24px;background:var(--frame);
+.p-head{display:flex;align-items:center;gap:6px;min-height:36px;padding:4px 8px 4px 12px;border:1px solid var(--rule);border-radius:24px;background:var(--frame);
   color:#0B0B0B}
 .p-head svg,.p-foot svg{display:block;flex:none}
-.p-bar{flex:none;width:1px;height:22px;background:var(--rule);margin:0 4px}
-.p-chips{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
-.p-chip{display:flex;align-items:center;gap:8px;min-height:30px;padding:3px 14px 3px 4px;border-radius:16px;background:var(--chip);
-  font-size:12px;font-weight:500;line-height:18px;overflow-wrap:anywhere}
+.p-head > svg{width:17px;height:17px}
+.p-chip svg{width:18px;height:18px}
+.p-bar{flex:none;width:1px;height:16px;background:var(--rule);margin:0 4px}
+.p-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.p-chip{display:flex;align-items:center;gap:8px;min-height:24px;padding:2px 10px 2px 3px;border-radius:13px;background:var(--chip);
+  font-size:10.5px;font-weight:500;line-height:16px;overflow-wrap:anywhere}
 .p-card{position:relative;flex:1;display:flex;flex-direction:column;padding:38px 40px 36px 32px;background:var(--card);border-radius:24px;
   font-family:var(--ff);font-size:var(--fs);line-height:1.8;text-align:var(--ta);word-break:var(--wb);overflow-wrap:break-word}
 .p-body{flex:1}
@@ -185,7 +187,15 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 #fit{position:relative;overflow:hidden}
 #fit > .paper{width:800px;transform-origin:0 0}
 #fit > .paper.line{width:600px}
-.paper.line{min-height:0;gap:10px;padding:14px;border-radius:30px}
+@media(max-width:899px){
+  .stage{max-height:56vh}
+  .stop{padding:0 8px}
+  .sbody{padding:0 8px 8px}
+  .folder{padding:6px}
+  #fit > .paper{width:640px}
+  #fit > .paper.line{width:520px}
+}
+.paper.line{min-height:0;gap:10px;padding:14px}
 .line .p-card{flex:none;padding:16px 24px;border-radius:20px}
 .line .p-body > *{margin:0}
 .line .bub{display:flex;align-items:baseline;gap:.6em}
@@ -229,7 +239,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
       <div class="folder first" id="folder">
         <div id="fit"><div class="paper" id="paper">
           <div class="p-head">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B0B0B" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5"/></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0B0B0B" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5"/></svg>
             <span class="p-bar"></span>
             <div class="p-chips" id="pHead"></div>
           </div>
@@ -504,7 +514,7 @@ function renderInfoFields(){
   });
 }
 const STAR='M11 5l1.76 3.57 3.94.57-2.85 2.78.67 3.93L11 14l-3.52 1.85.67-3.93L5.3 9.14l3.94-.57z';
-const star=full=>`<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="11" fill="#0B0B0B"/><path d="${STAR}" fill="${full?'#EDEDED':'none'}" stroke="#EDEDED" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
+const star=full=>`<svg width="18" height="18" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="11" fill="#0B0B0B"/><path d="${STAR}" fill="${full?'#EDEDED':'none'}" stroke="#EDEDED" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
 const mail=()=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${S.style.theme==='black'?'#EDEDED':'#0B0B0B'}" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg>`;
 function renderFrame(){
   const I=S.info;
@@ -679,7 +689,7 @@ function fitPaper(){
   let k=Math.min(1,box.clientWidth/p.offsetWidth);
   // 폰: 1:1, 4:5는 전체 모양이 한눈에 보이도록 높이에도 맞춤
   if(innerWidth<900&&(S.style.ratio==='1:1'||S.style.ratio==='4:5'))
-    k=Math.min(k,Math.max(160,innerHeight*.48-92)/p.offsetHeight);
+    k=Math.min(k,Math.max(160,innerHeight*.56-86)/p.offsetHeight);
   p.style.transform=k<1?`scale(${k})`:'';
   p.style.marginLeft=Math.max(0,(box.clientWidth-p.offsetWidth*k)/2)+'px';
   box.style.height=p.offsetHeight*k+'px';
