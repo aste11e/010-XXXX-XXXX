@@ -696,6 +696,21 @@ async function snap(){
   }
   holder.appendChild(el); document.body.appendChild(holder);
   const W=el.offsetWidth;
+  // 제목·쪽수 글자는 폰에서 html2canvas가 아래로 밀려 그려서, 상자만 그리고 글자는 직접 가운데에 그림
+  const labels=[];
+  if(deco){
+    const er=el.getBoundingClientRect();
+    el.querySelectorAll('.p-title,.pg').forEach(n=>{
+      if(!n.textContent.trim()) return;
+      const r=n.getBoundingClientRect(), cs=getComputedStyle(n);
+      labels.push({
+        text:n.textContent, x:r.left-er.left+r.width/2, y:r.top-er.top+r.height/2,
+        w:cs.fontWeight, s:parseFloat(cs.fontSize), f:cs.fontFamily,
+        ls:parseFloat(cs.letterSpacing)||0, color:cs.color
+      });
+      n.style.color='transparent';
+    });
+  }
   try{
     const scale=S.style.shape==='tall'?2:Math.max(2,1600/W);
     const canvas=await html2canvas(el,{scale,backgroundColor:null,useCORS:true});
@@ -714,6 +729,18 @@ async function snap(){
       ctx.beginPath();
       ctx.moveTo(w-F,0); ctx.lineTo(w,F); ctx.lineTo(w-F,F); ctx.closePath();
       ctx.fill();
+      // 3) 제목·쪽수 글자를 상자 정중앙에 그림 (숫자·대문자 높이 기준으로 세로 가운데)
+      labels.forEach(L=>{
+        ctx.save();
+        ctx.font=`${L.w} ${L.s*k}px ${L.f}`;
+        if('letterSpacing' in ctx) ctx.letterSpacing=(L.ls*k)+'px';
+        ctx.fillStyle=L.color;
+        ctx.textAlign='center';
+        ctx.textBaseline='alphabetic';
+        const a=ctx.measureText('0').actualBoundingBoxAscent;
+        ctx.fillText(L.text,L.x*k,L.y*k+a/2);
+        ctx.restore();
+      });
     }
     return canvas;
   }
