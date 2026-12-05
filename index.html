@@ -696,7 +696,8 @@ async function snap(){
   }
   holder.appendChild(el); document.body.appendChild(holder);
   const W=el.offsetWidth;
-  // 제목·쪽수 글자는 폰에서 html2canvas가 아래로 밀려 그려서, 상자만 그리고 글자는 직접 가운데에 그림
+  // 제목·쪽수 상자 위치를 기록해 두었다가, 저장 후 상자 안 글자를 정중앙에 다시 그림
+  // (글자는 숨기지 않으므로, 다시 그리기가 실패해도 글자는 사라지지 않아요)
   const labels=[];
   if(deco){
     const er=el.getBoundingClientRect();
@@ -704,43 +705,56 @@ async function snap(){
       if(!n.textContent.trim()) return;
       const r=n.getBoundingClientRect(), cs=getComputedStyle(n);
       labels.push({
-        text:n.textContent, x:r.left-er.left+r.width/2, y:r.top-er.top+r.height/2,
+        text:n.textContent, rx:r.left-er.left, ry:r.top-er.top, rw:r.width, rh:r.height,
         w:cs.fontWeight, s:parseFloat(cs.fontSize), f:cs.fontFamily,
-        ls:parseFloat(cs.letterSpacing)||0, color:cs.color
+        ls:parseFloat(cs.letterSpacing)||0, color:cs.color, bg:cs.backgroundColor
       });
-      n.style.color='transparent';
     });
   }
   try{
     const scale=S.style.shape==='tall'?2:Math.max(2,1600/W);
-    const canvas=await html2canvas(el,{scale,backgroundColor:null,useCORS:true});
+    const raw=await html2canvas(el,{scale,backgroundColor:null,useCORS:true});
+    // 높이가 소수점(예: 398.4px)이면 맨 아래 한 줄이 반투명하게 남아 갤러리에서 흰 줄로 보임
+    // → 같은 크기의 새 캔버스에 배경색을 먼저 채우고 그 위에 덮어서 가장자리를 완전히 불투명하게 만듦
+    const canvas=document.createElement('canvas');
+    canvas.width=raw.width; canvas.height=raw.height;
+    const base=canvas.getContext('2d');
+    base.fillStyle=getComputedStyle(orig).getPropertyValue('--frame').trim()||'#AAAAAA';
+    base.fillRect(0,0,canvas.width,canvas.height);
+    base.drawImage(raw,0,0);
+    const ctx=canvas.getContext('2d');
+    const k=canvas.width/W;
     if(deco){
-      const ctx=canvas.getContext('2d');
-      const k=canvas.width/W, F=52*k, w=canvas.width;
-      // 1) 오른쪽 위 삼각형을 투명하게 잘라냄
+      // 1) 제목·쪽수: 상자를 다시 칠하고 글자를 정중앙에 그림 (측정 실패 시 건드리지 않음)
+      labels.forEach(L=>{
+        try{
+          ctx.save();
+          ctx.font=`${L.w} ${L.s*k}px ${L.f}`;
+          if('letterSpacing' in ctx) ctx.letterSpacing=(L.ls*k)+'px';
+          const a=ctx.measureText('0').actualBoundingBoxAscent;
+          if(!isFinite(a)||a<=0){ ctx.restore(); return; }
+          ctx.fillStyle=L.bg;
+          ctx.fillRect(Math.round(L.rx*k),Math.round(L.ry*k),Math.round(L.rw*k),Math.round(L.rh*k));
+          ctx.fillStyle=L.color;
+          ctx.textAlign='center';
+          ctx.textBaseline='alphabetic';
+          ctx.fillText(L.text,(L.rx+L.rw/2)*k,(L.ry+L.rh/2)*k+a/2);
+          ctx.restore();
+        }catch(e){ try{ctx.restore();}catch(_){} }
+      });
+      // 2) 오른쪽 위 삼각형을 투명하게 잘라냄
+      const F=52*k, w=canvas.width;
       ctx.save();
       ctx.globalCompositeOperation='destination-out';
       ctx.beginPath();
       ctx.moveTo(w-F,0); ctx.lineTo(w,0); ctx.lineTo(w,F); ctx.closePath();
       ctx.fill();
       ctx.restore();
-      // 2) 접힌 조각 그리기
+      // 3) 접힌 조각 그리기
       ctx.fillStyle=FLAP[S.style.theme]||FLAP.gray;
       ctx.beginPath();
       ctx.moveTo(w-F,0); ctx.lineTo(w,F); ctx.lineTo(w-F,F); ctx.closePath();
       ctx.fill();
-      // 3) 제목·쪽수 글자를 상자 정중앙에 그림 (숫자·대문자 높이 기준으로 세로 가운데)
-      labels.forEach(L=>{
-        ctx.save();
-        ctx.font=`${L.w} ${L.s*k}px ${L.f}`;
-        if('letterSpacing' in ctx) ctx.letterSpacing=(L.ls*k)+'px';
-        ctx.fillStyle=L.color;
-        ctx.textAlign='center';
-        ctx.textBaseline='alphabetic';
-        const a=ctx.measureText('0').actualBoundingBoxAscent;
-        ctx.fillText(L.text,L.x*k,L.y*k+a/2);
-        ctx.restore();
-      });
     }
     return canvas;
   }
