@@ -165,10 +165,18 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
   --ff:"Noto Sans KR",sans-serif; --fs:15px; --pg:6px;
   --ta:left; --wb:keep-all;
   position:relative;display:flex;flex-direction:column;min-height:0;
-  padding:32px;font-family:var(--ff);background-color:var(--frame);color:rgb(var(--ink-rgb));border-radius:0;
+  padding:32px;font-family:var(--ff);color:rgb(var(--ink-rgb));border-radius:0;
 }
 .paper.th-black{--ink-rgb:237,237,237; --frame:#0B0B0B; --rule:#383838}
 .paper.th-white{--frame:#EDEDED; --rule:#C0C0C0}
+
+/* 오른쪽 위 접힌 모서리 (잘린 부분은 어두운 색으로 채움: SNS에서 투명이 흰색으로 바뀌지 않게) · 52px 정사각형의 대각선 */
+.paper{--fold:#8C8C8C;background:linear-gradient(225deg,#2A2A2A 36.77px,var(--frame) 36.77px)}
+.paper::after{content:"";position:absolute;top:0;right:0;width:52px;height:52px;background:linear-gradient(45deg,var(--fold) 50%,transparent 50%)}
+.paper.th-white{--fold:#C9C9C9}
+.paper.th-black{--fold:#4A4A4A}
+.paper.plain{background:var(--frame)}
+.paper.plain::after{display:none}
 
 /* 위: 제목 */
 .p-top{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0 0 28px;border-bottom:1px solid var(--rule)}
