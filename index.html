@@ -111,7 +111,8 @@ textarea{resize:vertical;min-height:72px;line-height:1.6}
 .btn.main{background:var(--ink);color:#0B0B0B;border-color:var(--ink)}
 .btn.main:hover{opacity:.82}
 .btn:disabled{opacity:.5;cursor:default}
-#addChar,#addTurn{min-width:44px;height:36px;font-size:18px;line-height:1}
+#addChar{min-width:44px;height:36px;font-size:18px;line-height:1}
+#addNarr,#addBub{height:36px;padding:0 18px}
 .sm{border:1px solid var(--soft);background:none;border-radius:99px;padding:3px 12px;font-size:12px}
 .sm:hover{background:var(--ink);color:#0B0B0B;border-color:var(--ink)}
 
@@ -165,7 +166,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
   --ff:"Noto Sans KR",sans-serif; --fs:15px; --pg:6px;
   --ta:left; --wb:keep-all;
   position:relative;display:flex;flex-direction:column;min-height:0;
-  padding:32px;font-family:var(--ff);background-color:var(--frame);color:rgb(var(--ink-rgb));border-radius:0;
+  padding:32px 42px;font-family:var(--ff);background-color:var(--frame);color:rgb(var(--ink-rgb));border-radius:0;
 }
 .paper.th-black{--ink-rgb:237,237,237; --frame:#0B0B0B; --rule:#383838}
 .paper.th-white{--frame:#EDEDED; --rule:#C0C0C0}
@@ -327,7 +328,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 
         <div class="sechead"><span class="sec">⑶ 내용</span><button class="mini" id="foldAll">전부 접기</button></div>
         <div id="turns"></div>
-        <div class="bar"><button class="btn main" id="addTurn" aria-label="내용 추가" title="내용 추가">+</button></div>
+        <div class="bar"><button class="btn main" id="addNarr">나레이션 +</button><button class="btn main" id="addBub">말풍선 +</button></div>
 
       </section>
 
@@ -364,7 +365,7 @@ const FONTS = {
 };
 const FONT_LIST=[['sans','프리텐다드'],['maru','마루부리'],['ridi','리디바탕'],['noto','노토 산스'],['pixel','픽셀']];
 const NONAME='캐릭터 이름';
-const VER='v8';
+const VER='v10';
 const FLAP={gray:'#8C8C8C',white:'#C9C9C9',black:'#4A4A4A'};
 
 /* ---------- 데이터 (처음엔 완전히 비어 있어요) ---------- */
@@ -528,9 +529,6 @@ function renderEditor(){
         <button class="ic" data-k="td" data-i="${i}" aria-label="삭제" title="삭제">✕</button>
       </div>
       ${open?`<div class="tbody">
-        <div class="opt"><div class="picks">
-          ${pick('ts',i,'data-v="narr"',narr,'나레이션')}${pick('ts',i,'data-v="bubble"',!narr,'말풍선')}
-        </div></div>
         ${!narr?`<div class="opt"><span>who?</span><div class="picks">
           ${S.chars.map(x=>pick('tc',i,`data-c="${x.id}"`,x.id===t.c,esc(x.name||NONAME))).join('')}
         </div></div>`:''}
@@ -626,14 +624,6 @@ document.addEventListener('click',e=>{
     tr.splice(i,1); renderEditor(); renderPreview();
   }
   if(k==='tc'){ tr[i].c=b.dataset.c; renderEditor(); renderPreview(); }
-  if(k==='ts'){
-    tr[i].shape=b.dataset.v;
-    if(b.dataset.v==='bubble'&&!S.chars.some(c=>c.id===tr[i].c)){
-      if(!S.chars.length) S.chars.push({id:uid(),name:''});
-      tr[i].c=S.chars[0].id;
-    }
-    renderEditor(); renderPreview();
-  }
   if(k==='tf') wrapText(i,b.dataset.m);
   if(k==='tu'&&i>0){ [tr[i-1],tr[i]]=[tr[i],tr[i-1]]; renderEditor(); renderPreview(); }
   if(k==='tw'&&i<tr.length-1){ [tr[i+1],tr[i]]=[tr[i],tr[i+1]]; renderEditor(); renderPreview(); }
@@ -657,11 +647,18 @@ $('#addChar').onclick=()=>{
   S.chars.push({id:uid(),name:''}); renderEditor(); renderPreview();
   const ins=$$('#chars input'); if(ins.length) ins[ins.length-1].focus();
 };
-$('#addTurn').onclick=()=>{
-  T().push({c:'',shape:'narr',text:'',o:true});
+function addTurn(shape){
+  let c='';
+  if(shape==='bubble'){
+    if(!S.chars.length) S.chars.push({id:uid(),name:''});
+    c=S.chars[0].id;
+  }
+  T().push({c,shape,text:'',o:true});
   renderEditor(); renderPreview();
   const tx=$$('#turns textarea'); if(tx.length) tx[tx.length-1].focus();
-};
+}
+$('#addNarr').onclick=()=>addTurn('narr');
+$('#addBub').onclick=()=>addTurn('bubble');
 $('#foldAll').onclick=()=>{
   const anyOpen=T().some(t=>t.o!==false);
   T().forEach(t=>{ t.o=!anyOpen; });
