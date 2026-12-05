@@ -160,9 +160,9 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 /* ===== 발췌 상자 (이미지로 저장되는 부분) ===== */
 .paper{
   --ink-rgb:11,11,11; --frame:#AAAAAA; --card:#EDEDED; --chip:#EDEDED; --rule:#0B0B0B;
-  --ff:"Noto Sans KR",sans-serif; --fs:13px; --pg:6px;
+  --ff:"Noto Sans KR",sans-serif; --fs:15px; --pg:6px;
   --ta:left; --wb:keep-all;
-  position:relative;display:flex;flex-direction:column;gap:14px;min-height:300px;
+  position:relative;display:flex;flex-direction:column;gap:14px;min-height:0;
   padding:18px;font-family:var(--ff);background-color:var(--frame);background-image:var(--grid);background-size:22px 22px;color:rgb(var(--ink-rgb));border-radius:0;
 }
 .paper.th-black{--frame:#0B0B0B; --rule:#AAAAAA}
@@ -192,8 +192,9 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
   .stop{padding:0 8px}
   .sbody{padding:0 8px 8px}
   .folder{padding:6px}
-  #fit > .paper{width:640px}
-  #fit > .paper.line{width:520px}
+  #fit > .paper{width:480px}
+  #fit > .paper.line{width:420px}
+  #fit > .paper:not(.line) .p-card,#shot .paper.narrow:not(.line) .p-card{padding:28px 28px 28px 24px}
 }
 .paper.line{min-height:0;gap:10px;padding:14px}
 .line .p-card{flex:none;padding:16px 24px;border-radius:20px}
@@ -326,8 +327,8 @@ const NONAME='(캐릭터 이름)';
 /* ---------- 데이터 (처음엔 완전히 비어 있어요) ---------- */
 function blank(){
   return {
-    v:7, chars:[{id:uid(),name:''},{id:uid(),name:''}], pages:[{turns:[]}], cur:0,
-    style:{font:'sans',size:13,pg:6,align:'left',wb:'word',theme:'gray',ratio:'auto'},
+    v:8, chars:[{id:uid(),name:''},{id:uid(),name:''}], pages:[{turns:[]}], cur:0,
+    style:{font:'sans',size:15,pg:6,align:'left',wb:'word',theme:'gray',ratio:'auto'},
     info:{title:'',mark:'',showPage:false,showDate:false}
   };
 }
@@ -344,18 +345,18 @@ function merge(o){
   else pages=[{turns:[]}];
   pages.forEach(p=>p.turns.forEach(t=>{ if(t.shape==='plain') t.shape='bubble'; }));
   const style=Object.assign(d.style,o.style||{});
-  style.size=Math.min(15,Math.max(7,+style.size||13));
+  style.size=Math.min(15,Math.max(7,+style.size||15));
   ['ls','lh','qw','pad','bg'].forEach(k=>delete style[k]);
   if(!FONTS[style.font]) style.font={serif:'maru',myeongjo:'maru',batang:'pixel'}[style.font]||'sans';
   if(!['black','gray','white'].includes(style.theme)) style.theme='gray';
   if(!RATIOS[style.ratio]) style.ratio='auto';
   delete style.bub; delete style.layout;
-  if(o.v!==7&&style.pg===14) style.pg=6;
+  if(!(o.v>=7)&&style.pg===14) style.pg=6;
   const info=Object.assign(d.info,o.info||{});
   if(o.info&&o.info.page&&o.info.showPage===undefined) info.showPage=true;
   delete info.page;
   return {
-    v:7,
+    v:8,
     chars:Array.isArray(o.chars)&&o.chars.length?o.chars.map(c=>({id:c.id||uid(),name:c.name||''})):d.chars,
     pages, cur:Math.min(Math.max(+o.cur||0,0),pages.length-1), style, info
   };
@@ -653,9 +654,10 @@ async function snap(){
   holder.style.cssText='position:fixed;left:-10000px;top:0';
   const el=$('#paper').cloneNode(true);
   el.style.transform='none';
+  if(innerWidth<900) el.classList.add('narrow');
   el.style.width=$('#paper').offsetWidth+'px';
   holder.appendChild(el); document.body.appendChild(holder);
-  try{ return await html2canvas(el,{scale:2,backgroundColor:null,useCORS:true}); }
+  try{ return await html2canvas(el,{scale:Math.max(2,1600/parseFloat(el.style.width)),backgroundColor:null,useCORS:true}); }
   finally{ holder.remove(); }
 }
 function download(canvas,suffix){
