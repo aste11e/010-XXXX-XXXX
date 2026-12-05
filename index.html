@@ -206,6 +206,8 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 #fit > .paper{width:800px;transform-origin:0 0}
 #fit > .paper.line{width:600px}
 @media(max-width:899px){
+  /* 스크롤바가 생겼다 없어져도 화면 폭이 변하지 않게 자리를 항상 확보 */
+  html{overflow-y:scroll;scrollbar-gutter:stable}
   /* 내용이 짧아도 편집창(세로선)이 화면 맨 아래까지 이어지게 */
   .app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
   .stage{flex:none}
@@ -250,7 +252,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
   .sbody{position:relative;z-index:1}
   .stage .stop{margin-top:68px}
   .stage .folder{border-top-right-radius:18px}
-  .editor{scrollbar-width:thin;scrollbar-color:#3A3A3A transparent}
+  .editor{scrollbar-width:thin;scrollbar-color:#3A3A3A transparent;scrollbar-gutter:stable}
   .logo{display:block;position:fixed;left:12px;top:1px;z-index:4}
 }
 </style>
