@@ -182,6 +182,9 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
 .p-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:26px;padding:0 10px;
   font-size:11.5px;line-height:18px;color:#0B0B0B;font-variant-numeric:tabular-nums}
 .p-foot:empty{display:none}
+#fit{position:relative;overflow:hidden}
+#fit > .paper{width:800px;transform-origin:0 0}
+#fit > .paper.line{width:600px}
 .paper.line{min-height:0;gap:10px;padding:14px;border-radius:30px}
 .line .p-card{flex:none;padding:16px 24px;border-radius:20px}
 .line .p-body > *{margin:0}
@@ -224,7 +227,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
     </div>
     <div class="sbody">
       <div class="folder first" id="folder">
-        <div class="paper" id="paper">
+        <div id="fit"><div class="paper" id="paper">
           <div class="p-head">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B0B0B" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5"/></svg>
             <span class="p-bar"></span>
@@ -234,7 +237,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
             <div class="p-body" id="pBody"></div>
           </div>
           <div class="p-foot" id="pFoot"></div>
-        </div>
+        </div></div>
       </div>
     </div>
   </section>
@@ -634,8 +637,16 @@ $('#foldAll').onclick=()=>{
 async function snap(){
   renderFrame();
   if(document.fonts&&document.fonts.ready) await document.fonts.ready;
-  const el=$('#paper');
-  return html2canvas(el,{scale:Math.max(2,1080/el.offsetWidth),backgroundColor:null,useCORS:true});
+  // 줄여 보이는 미리보기 대신, 원래 크기 복사본을 화면 밖에 두고 저장
+  const holder=document.createElement('div');
+  holder.id='shot';
+  holder.style.cssText='position:fixed;left:-10000px;top:0';
+  const el=$('#paper').cloneNode(true);
+  el.style.transform='none';
+  el.style.width=$('#paper').offsetWidth+'px';
+  holder.appendChild(el); document.body.appendChild(holder);
+  try{ return await html2canvas(el,{scale:2,backgroundColor:null,useCORS:true}); }
+  finally{ holder.remove(); }
 }
 function download(canvas,suffix){
   const base=(S.info.title||'excerpt').replace(/[\\/:*?"<>|]/g,'').trim()||'excerpt';
@@ -661,6 +672,21 @@ $('#saveAll').onclick=async()=>{
   S.cur=keep; renderAll();
   btn.disabled=false; btn.textContent='모든 쪽 저장';
 };
+
+/* ---------- 미리보기 크기 맞추기 ---------- */
+function fitPaper(){
+  const box=$('#fit'), p=$('#paper');
+  let k=Math.min(1,box.clientWidth/p.offsetWidth);
+  // 폰: 1:1, 4:5는 전체 모양이 한눈에 보이도록 높이에도 맞춤
+  if(innerWidth<900&&(S.style.ratio==='1:1'||S.style.ratio==='4:5'))
+    k=Math.min(k,Math.max(160,innerHeight*.48-92)/p.offsetHeight);
+  p.style.transform=k<1?`scale(${k})`:'';
+  p.style.marginLeft=Math.max(0,(box.clientWidth-p.offsetWidth*k)/2)+'px';
+  box.style.height=p.offsetHeight*k+'px';
+}
+const fitWatch=new ResizeObserver(fitPaper);
+fitWatch.observe($('#fit')); fitWatch.observe($('#paper'));
+addEventListener('resize',fitPaper);
 
 /* ---------- 시작 ---------- */
 setInterval(()=>{ if(S.info.showDate) renderFrame(); },15000);
