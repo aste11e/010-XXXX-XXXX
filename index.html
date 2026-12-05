@@ -165,18 +165,14 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
   --ff:"Noto Sans KR",sans-serif; --fs:15px; --pg:6px;
   --ta:left; --wb:keep-all;
   position:relative;display:flex;flex-direction:column;min-height:0;
-  padding:32px;font-family:var(--ff);color:rgb(var(--ink-rgb));border-radius:0;
+  padding:32px;font-family:var(--ff);background-color:var(--frame);color:rgb(var(--ink-rgb));border-radius:0;
 }
 .paper.th-black{--ink-rgb:237,237,237; --frame:#0B0B0B; --rule:#383838}
 .paper.th-white{--frame:#EDEDED; --rule:#C0C0C0}
 
-/* 오른쪽 위 접힌 모서리 (잘린 부분은 어두운 색으로 채움: SNS에서 투명이 흰색으로 바뀌지 않게) · 52px 정사각형의 대각선 */
-.paper{--fold:#8C8C8C;background:linear-gradient(225deg,#2A2A2A 36.77px,var(--frame) 36.77px)}
-.paper::after{content:"";position:absolute;top:0;right:0;width:52px;height:52px;background:linear-gradient(45deg,var(--fold) 50%,transparent 50%)}
-.paper.th-white{--fold:#C9C9C9}
-.paper.th-black{--fold:#4A4A4A}
-.paper.plain{background:var(--frame)}
-.paper.plain::after{display:none}
+/* 오른쪽 위 접힌 모서리 (SVG라 사선이 매끄러움) */
+.fold{position:absolute;top:-2px;right:-2px;display:block}
+.paper.plain .fold{display:none}
 
 /* 위: 제목 */
 .p-top{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0 0 28px;border-bottom:1px solid var(--rule)}
@@ -295,6 +291,7 @@ input[type=range]{width:100%;accent-color:#EDEDED;margin:0}
     <div class="sbody">
       <div class="folder first" id="folder">
         <div id="fit"><div class="paper" id="paper">
+          <svg class="fold" width="54" height="54" viewBox="0 -2 54 54" aria-hidden="true"><path d="M0 0V-2H54V54Z" fill="#2A2A2A"/><path id="flap" d="M0 0L52 52H0Z" fill="#8C8C8C"/></svg>
           <div class="p-top"><div class="p-sub" id="pSub"></div><div class="p-title" id="pHead"></div></div>
           <div class="p-card"><div class="p-body" id="pBody"></div></div>
           <div class="p-foot" id="pFoot"></div>
@@ -488,6 +485,7 @@ function applyStyle(){
   const set=(k,v)=>p.style.setProperty(k,v);
   // 가로형: 760×398 (1000:524), 세로형: 760×1013 (3:4) · 내용이 더 길면 아래로 늘어남
   p.style.minHeight={wide:'398px',tall:'1013px'}[s.shape]||'';
+  $('#flap').setAttribute('fill',{gray:'#8C8C8C',white:'#C9C9C9',black:'#4A4A4A'}[s.theme]);
   set('--ff',FONTS[s.font]||FONTS.sans);
   set('--fs',s.size+'px');
   set('--pg',s.pg+'px');
